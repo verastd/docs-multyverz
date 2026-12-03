@@ -1,0 +1,73 @@
+---
+import type { MarkdownHeading } from 'astro';
+import Base from './Base.astro';
+import Sidebar from '../components/Sidebar.astro';
+import Toc from '../components/Toc.astro';
+import Pager from '../components/Pager.astro';
+import type { DocLink } from '../lib/docs';
+
+interface Props {
+  title: string;
+  description: string;
+  sectionLabel?: string;
+  badge?: string;
+  readingMinutes?: number;
+  headings?: MarkdownHeading[];
+  fileLabel?: string;
+  prev?: DocLink | null;
+  next?: DocLink | null;
+}
+
+const {
+  title,
+  description,
+  sectionLabel,
+  badge,
+  readingMinutes,
+  headings = [],
+  fileLabel,
+  prev = null,
+  next = null,
+} = Astro.props;
+
+const toc = headings.filter((heading) => heading.depth === 2 || heading.depth === 3);
+---
+
+<Base title={title} description={description} docs>
+  <div class="progress" data-progress></div>
+  <button class="scrim" type="button" data-nav-scrim hidden aria-label="Close menu"></button>
+  <div class:list={['frame', { 'has-toc': toc.length > 0 }]}>
+    <Sidebar />
+    <main id="content" tabindex="-1">
+      <article class="article" data-article>
+        {
+          toc.length > 0 && (
+            <details class="toc-mobile">
+              <summary>On this page</summary>
+              <Toc headings={toc} />
+            </details>
+          )
+        }
+        <header class="article-head">
+          {sectionLabel && <p class="eyebrow">{sectionLabel}</p>}
+          <h1>{title}</h1>
+          {description && <p class="deck">{description}</p>}
+          {
+            (badge || readingMinutes) && (
+              <p class="article-meta">
+                {badge && <span class="badge">{badge}</span>}
+                {readingMinutes && <span>{readingMinutes} min read</span>}
+              </p>
+            )
+          }
+        </header>
+        <div class="prose">
+          <slot />
+        </div>
+        {fileLabel && <p class="source">Source <code>{fileLabel}</code></p>}
+        {(prev || next) && <Pager prev={prev} next={next} />}
+      </article>
+    </main>
+    <Toc className="toc-desktop" headings={toc} />
+  </div>
+</Base>

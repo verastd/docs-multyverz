@@ -1,0 +1,30 @@
+---
+import { groupDocs, loadDocs, samePath } from '../lib/docs';
+
+const groups = groupDocs(await loadDocs());
+const path = Astro.url.pathname;
+---
+
+<nav class="sidebar" id="manual-nav" data-sidebar aria-label="Manual">
+  <a class="side-home" href="/docs" aria-current={samePath(path, '/docs') ? 'page' : undefined}>All pages</a>
+  {
+    groups.map((group) => (
+      <div class="side-group">
+        <p class="side-kicker" id={`sec-${group.id}`}>
+          <span>{group.kicker}</span>
+          {group.label}
+        </p>
+        <ul aria-labelledby={`sec-${group.id}`}>
+          {group.pages.map((page) => (
+            <li>
+              <a href={page.href} aria-current={samePath(path, page.href) ? 'page' : undefined}>
+                <span>{page.title}</span>
+                {page.badge && <em>{page.badge}</em>}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))
+  }
+</nav>

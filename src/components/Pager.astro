@@ -1,0 +1,25 @@
+---
+import type { DocLink } from '../lib/docs';
+
+interface Props {
+  prev: DocLink | null;
+  next: DocLink | null;
+}
+
+const { prev, next } = Astro.props;
+---
+
+<nav class="pager" aria-label="Adjacent pages">
+  {prev ? (
+    <a href={prev.href}>
+      <small>Previous</small>
+      <strong>{prev.title}</strong>
+    </a>
+  ) : <span></span>}
+  {next ? (
+    <a class="next" href={next.href}>
+      <small>Next</small>
+      <strong>{next.title}</strong>
+    </a>
+  ) : <span></span>}
+</nav>

@@ -1,0 +1,94 @@
+---
+import { groupDocs, loadDocs } from '../lib/docs';
+import Base from '../layouts/Base.astro';
+
+const pages = await loadDocs();
+const groups = groupDocs(pages);
+const authoring = pages.find((page) => page.id === 'start/pages');
+const description =
+  'The field manual for Multyverz: a walkable San Francisco on a globe, with parcels, voice, plugins, and a wallet.';
+---
+
+<Base title="Multyverz Docs" description={description}>
+  <main id="content" class="wrap">
+    <section class="hero">
+      <div>
+        <p class="eyebrow">Field manual</p>
+        <h1>The city has<br /><em>a manual.</em></h1>
+        <p class="lede">
+          Multyverz is a walkable San Francisco on a globe: parcels, avatars, proximity voice, venue plugins, and a custodial wallet. This is the reading copy.
+        </p>
+        <button class="hero-search" type="button" data-search-open>
+          <span>Search the manual</span>
+          <kbd data-kbd>Ctrl K</kbd>
+        </button>
+        <ul class="stats">
+          <li><strong>{pages.length}</strong> pages</li>
+          <li><strong>{groups.length}</strong> sections</li>
+          <li><strong>MD / MDX</strong> drop a file in docs/</li>
+        </ul>
+      </div>
+      <div class="orbit" aria-hidden="true">
+        <svg class="hex hex-a" viewBox="0 0 100 100">
+          <polygon points="50,3 94,27 94,73 50,97 6,73 6,27" fill="none" stroke="rgba(134,241,240,0.7)" stroke-width="0.6"></polygon>
+        </svg>
+        <svg class="hex hex-b" viewBox="0 0 100 100">
+          <polygon points="50,3 94,27 94,73 50,97 6,73 6,27" fill="none" stroke="rgba(173,163,251,0.75)" stroke-width="0.7"></polygon>
+        </svg>
+        <img src="/brand/logo.svg" width="160" height="160" alt="" />
+      </div>
+    </section>
+
+    <section class="bento" aria-label="Sections">
+      {
+        groups.map((group) => (
+          <article class="card" id={group.id}>
+            <p class="card-kicker">
+              <span>{group.kicker}</span>
+              <span>{group.pages.length} {group.pages.length === 1 ? 'page' : 'pages'}</span>
+            </p>
+            <h2><a href={group.pages[0]?.href ?? '/docs'}>{group.label}</a></h2>
+            <p>{group.blurb}</p>
+            <ul>
+              {group.pages.slice(0, 5).map((page) => (
+                <li>
+                  <a href={page.href}>
+                    <span>{page.title}</span>
+                    {page.badge && <em>{page.badge}</em>}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </article>
+        ))
+      }
+    </section>
+
+    <section class="author" id="authoring">
+      <div>
+        <p class="eyebrow">Authoring</p>
+        <h2>Drop a Markdown file.</h2>
+        <p>
+          Any <code>.md</code>, <code>.markdown</code>, or <code>.mdx</code> file under <code>docs/</code> becomes a page on the next build. The folder is the section. Frontmatter is optional.
+        </p>
+        {authoring && <a class="more" href={authoring.href}>How a page gets in</a>}
+      </div>
+      <pre class="sample" data-no-copy><code>{`---
+title: Night market
+description: How the night lighting pass works.
+order: 20
+---
+
+The folder name is the section when \`section\` is omitted.
+
+## Lights
+
+Write the rest in Markdown.`}</code></pre>
+    </section>
+
+    <footer class="foot">
+      <span>Multyverz docs</span>
+      <a href="/docs">All pages</a>
+    </footer>
+  </main>
+</Base>

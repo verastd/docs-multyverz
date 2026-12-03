@@ -1,0 +1,39 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import Docs from '../../layouts/Docs.astro';
+import { getDoc, loadDocs } from '../../lib/docs';
+
+export async function getStaticPaths() {
+  const pages = await loadDocs();
+  return pages.map((page) => ({
+    params: { slug: page.id },
+    props: { id: page.id },
+  }));
+}
+
+interface Props {
+  id: string;
+}
+
+const { id } = Astro.props;
+const found = await getDoc(id);
+if (!found) {
+  throw new Error(`Missing doc: ${id}`);
+}
+
+const { Content, headings } = await render(found.entry as CollectionEntry<'docs'>);
+---
+
+<Docs
+  title={found.page.title}
+  description={found.page.description}
+  sectionLabel={found.page.sectionLabel}
+  badge={found.page.badge}
+  readingMinutes={found.page.readingMinutes}
+  headings={headings}
+  fileLabel={found.page.fileLabel}
+  prev={found.prev}
+  next={found.next}
+>
+  <Content />
+</Docs>

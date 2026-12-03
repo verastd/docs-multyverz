@@ -1,0 +1,47 @@
+---
+import '@fontsource-variable/sora';
+import '@fontsource-variable/manrope';
+import '@fontsource-variable/jetbrains-mono';
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import SearchDialog from '../components/SearchDialog.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  docs?: boolean;
+}
+
+const { title, description, docs = false } = Astro.props;
+const fullTitle = title === 'Multyverz Docs' ? title : `${title} · Multyverz Docs`;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#050912" />
+    <meta name="description" content={description} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>{fullTitle}</title>
+  </head>
+  <body data-layout={docs ? 'docs' : 'home'}>
+    <a class="skip" href="#content">Skip to content</a>
+    <div class="atmosphere" aria-hidden="true">
+      <span class="orb orb-cyan"></span>
+      <span class="orb orb-violet"></span>
+      <span class="grid"></span>
+    </div>
+    <Header />
+    <slot />
+    <SearchDialog />
+    <script>
+      import '../scripts/shell.ts';
+    </script>
+  </body>
+</html>

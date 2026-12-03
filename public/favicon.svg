@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-labelledby="title desc">
+  <title id="title">Multyverz - MV social icon</title>
+  <desc id="desc">A geometric silver M and cyan-to-magenta V within an electric blue and violet hexagonal frame.</desc>
+  <defs>
+    <linearGradient id="frame" x1="0%" y1="0%" x2="80%" y2="100%">
+      <stop offset="0" stop-color="#38DEFF"/>
+      <stop offset="0.32" stop-color="#345BFF"/>
+      <stop offset="0.66" stop-color="#832BFF"/>
+      <stop offset="1" stop-color="#E32BEB"/>
+    </linearGradient>
+    <linearGradient id="metal" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="0.43" stop-color="#C6D8F5"/>
+      <stop offset="1" stop-color="#5B91CE"/>
+    </linearGradient>
+    <linearGradient id="v" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0" stop-color="#4BEAFF"/>
+      <stop offset="0.48" stop-color="#2588FF"/>
+      <stop offset="1" stop-color="#D92BFF"/>
+    </linearGradient>
+  </defs>
+  <g stroke-linejoin="round">
+    <path fill="none" stroke="url(#frame)" stroke-width="17" d="M256 63 424 160 424 352 256 449 88 352 88 160Z"/>
+    <path fill="none" stroke="#253B82" stroke-width="7" d="M256 96 396 177 396 335 256 416 116 335 116 177Z"/>
+    <path fill="url(#metal)" d="M78 155 91 143 226 221 249 270 126 200 126 333 78 361Z"/>
+    <path fill="url(#metal)" d="M434 155 421 143 286 221 263 270 386 200 386 333 434 361Z"/>
+    <path fill="#F4FAFF" d="M78 155 91 143 226 221 249 270 126 200Z M434 155 421 143 286 221 263 270 386 200Z"/>
+    <path fill="url(#v)" d="M155 240 195 263 256 359 317 263 357 240 342 292 256 425 170 292Z"/>
+    <path fill="#77EDFF" d="M155 240 195 263 256 359 317 263 357 240 256 379Z"/>
+  </g>
+</svg>

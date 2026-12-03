@@ -1,0 +1,31 @@
+---
+interface Heading {
+  depth: number;
+  slug: string;
+  text: string;
+}
+
+interface Props {
+  headings: Heading[];
+  className?: string;
+}
+
+const { headings, className } = Astro.props;
+---
+
+{
+  headings.length > 0 && (
+    <nav class:list={['toc', className]} data-toc aria-label="On this page">
+      <p class="toc-label">On this page</p>
+      <ul>
+        {headings.map((heading) => (
+          <li>
+            <a href={`#${heading.slug}`} data-depth={heading.depth}>
+              {heading.text}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )
+}

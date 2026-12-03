@@ -1,0 +1,22 @@
+---
+interface Props {
+  kind?: 'note' | 'tip' | 'important' | 'warning' | 'caution';
+  title?: string;
+}
+
+const labels = {
+  note: 'Note',
+  tip: 'Tip',
+  important: 'Important',
+  warning: 'Warning',
+  caution: 'Caution',
+} as const;
+
+const kind = Astro.props.kind ?? 'note';
+const title = Astro.props.title ?? labels[kind];
+---
+
+<aside class={`callout callout-${kind}`}>
+  <p class="callout-kicker">{title}</p>
+  <div class="callout-body"><slot /></div>
+</aside>

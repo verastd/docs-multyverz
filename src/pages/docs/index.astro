@@ -1,0 +1,31 @@
+---
+import { groupDocs, loadDocs } from '../../lib/docs';
+import Docs from '../../layouts/Docs.astro';
+
+const groups = groupDocs(await loadDocs());
+const description = 'Every page in the manual, grouped the way the sidebar groups them.';
+---
+
+<Docs title="All pages" description={description} sectionLabel="Manual">
+  <div class="contents">
+    {
+      groups.map((group) => (
+        <section class="contents-block" id={group.id}>
+          <p class="eyebrow">{group.kicker}</p>
+          <h2>{group.label}</h2>
+          <p>{group.blurb}</p>
+          <ul>
+            {group.pages.map((page) => (
+              <li>
+                <a href={page.href}>
+                  <span>{page.title}</span>
+                  {page.badge && <em>{page.badge}</em>}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+  </div>
+</Docs>
