@@ -1,30 +1,13 @@
 ---
-title: How requests are trusted
-description: Three credentials cover the API. A Supabase access token, an HttpOnly session cookie, and a plugin capability token.
-section: world
+title: Community safety and privacy
+description: Player controls, admission and content expectations.
 order: 1
 ---
 
-The server does not trust an id a client sends for a signed-in player. In venues and games, that id is derived from the account. The client id is only used for anonymous play.
+Multyverz's initial pilot is intended for eligible adults. Follow the applicable entry notices and community rules. Explicit sexual imagery is not permitted in the current pilot policy.
 
-## Three mechanisms
+Use mute, block, report and leave controls to manage unwanted interaction. Report suspected illegal or abusive content through the platform's designated reporting channels; do not download, copy or redistribute it.
 
-| Mechanism | Used for | Notes |
-| --- | --- | --- |
-| Supabase access token (`Authorization: Bearer`) | Wallet and parcel routes | Verified against Supabase on every request. Required for withdrawals |
-| `mvz_session` cookie | Everything else | HttpOnly, 30 days. Minted by `POST /api/auth/session` from a verified Supabase token |
-| Plugin capability token | Plugin pages calling `/api/plugins/*` | Minted by `POST /api/venues/heartbeat`. Scoped to the active venue, installation, plugin, and release |
+Private residences are intended to limit routine access and review, but private does not mean exempt from applicable rules or law. Do not assume end-to-end encrypted communications. Review the actual notice presented when joining.
 
-## Production gate
-
-Once Supabase and a session secret are configured, routes that mint tokens or change shared state require a signed-in session. Set `MVZ_ALLOW_ANON=1` to run a public demo without that gate. Development is never gated.
-
-## Plugins and the sandbox
-
-Legacy first-party pages depend on same-origin host APIs. Registry-owned inline pages are served by `GET /api/plugins/bundle` under an opaque-origin CSP sandbox. The stage resolves the active installation, supplies its scoped token, and checks the requesting frame.
-
-Open the Marketplace to inspect the release and the permissions on a property.
-
-## God Mode
-
-God Mode is a client toggle. Outside production the server honours it as sent. In production it is honoured only for accounts listed in `MVZ_GOD_MODE_USERS`.
+Community publishing and uploads are limited during the pilot. A visible preview is not evidence of approval or publication. The platform may restrict access or remove content when required by its rules or legal obligations.

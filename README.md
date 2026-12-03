@@ -1,26 +1,19 @@
-# Multyverz docs
+# Multyverz public documentation
 
-A static documentation site for Multyverz. Pages are Markdown, `.markdown`, or MDX files in `docs/`. Astro builds them into a manual with search, a sidebar, and a table of contents.
+This Astro site publishes sanitized documentation for the Multyverz world. Internal PRDs, security specifications, credentials, private operational material and owner-only content must not be stored in this public repository.
 
-## Run
+## Development
 
 ```bash
-npm install
+npm ci
 npm run dev
+npm run build
 ```
 
-Open the URL the dev server prints. `npm run build` writes the static site to `dist/`. `npm run preview` serves that build.
+Node 22.12 or later is required by the current package manifest. The public build is static and writes `dist/`.
 
-A production build caches rendered Markdown in `node_modules/.astro`. Editing a page rebuilds that page. If you change `src/lib/markdown.ts`, delete `node_modules/.astro` before the next build.
+Pages are Markdown under `docs/<section>/<name>.md`; the content collection also supports MDX. Public pages must be reviewed for disclosure before publication. Draft status is not an access control mechanism.
 
-## Add a page
+Start with [What Multyverz is](docs/start/welcome.md), [Getting started](docs/start/run-it.md), [Roadmap](docs/start/roadmap.md) and [Changelog](docs/start/changelog.md).
 
-Create `docs/<section>/<name>.md`. The folder name is the section. The first `#` heading is the title when you skip frontmatter. Set `title`, `description`, `order`, `badge`, or `draft` when you want control.
-
-`draft: true` is visible in dev and omitted from the production build.
-
-Known sections, in order: `start`, `world`, `plugins`, `operate`. Any other folder becomes its own section after those.
-
-Use `.mdx` when a page needs a component from `src/components/mdx/`. Import it with the `@components` alias. Callouts in plain Markdown use a blockquote that starts with `[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]`, or `[!CAUTION]`.
-
-The page [Add a page](docs/start/pages.md) is the same instructions inside the site.
+Owner-only documentation requires a separately protected content store and server-side authorization. It must never enter the public static build, search index or Git history.
