@@ -4,7 +4,6 @@ import Base from '../layouts/Base.astro';
 
 const pages = await loadDocs();
 const groups = groupDocs(pages);
-const authoring = pages.find((page) => page.id === 'start/pages');
 const description =
   'The field manual for Multyverz: a walkable San Francisco on a globe, with parcels, voice, plugins, and a wallet.';
 ---
@@ -25,7 +24,7 @@ const description =
         <ul class="stats">
           <li><strong>{pages.length}</strong> pages</li>
           <li><strong>{groups.length}</strong> sections</li>
-          <li><strong>MD / MDX</strong> drop a file in docs/</li>
+
         </ul>
       </div>
       <div class="orbit" aria-hidden="true">
@@ -62,28 +61,6 @@ const description =
           </article>
         ))
       }
-    </section>
-
-    <section class="author" id="authoring">
-      <div>
-        <p class="eyebrow">Authoring</p>
-        <h2>Drop a Markdown file.</h2>
-        <p>
-          Any <code>.md</code>, <code>.markdown</code>, or <code>.mdx</code> file under <code>docs/</code> becomes a page on the next build. The folder is the section. Frontmatter is optional.
-        </p>
-        {authoring && <a class="more" href={authoring.href}>How a page gets in</a>}
-      </div>
-      <pre class="sample" data-no-copy><code>{`---
-title: Night market
-description: How the night lighting pass works.
-order: 20
----
-
-The folder name is the section when \`section\` is omitted.
-
-## Lights
-
-Write the rest in Markdown.`}</code></pre>
     </section>
 
     <footer class="foot">

@@ -8,21 +8,21 @@ export const SECTIONS: Record<string, SectionMeta> = {
   start: {
     label: 'Start',
     kicker: '01',
-    blurb: 'What the world is, how to run it, and how this manual is written.',
+    blurb: 'What Multyverz is, how to get started, and what is coming next.',
   },
   world: {
     label: 'The world',
     kicker: '02',
-    blurb: 'Trust, environment, and the models the city is built from.',
+    blurb: 'Navigation, community safety, supported devices, and 3D assets.',
   },
   plugins: {
     label: 'Plugins',
     kicker: '03',
-    blurb: 'CeeLo, AUX, Beer Pong, and how a reviewed release gets in.',
+    blurb: 'Games, music, venues, and creator opportunities.',
   },
   operate: {
-    label: 'Operate',
+    label: 'Help',
     kicker: '04',
-    blurb: 'Deploy the app and keep the wallet vault recoverable.',
+    blurb: 'Availability, troubleshooting, and wallet information.',
   },
 };
