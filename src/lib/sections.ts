@@ -25,4 +25,9 @@ export const SECTIONS: Record<string, SectionMeta> = {
     kicker: '04',
     blurb: 'Availability, troubleshooting, and wallet information.',
   },
+  packages: {
+    label: 'Packages & SDKs',
+    kicker: '05',
+    blurb: 'Official @multyverz/* npm packages, CLI tools, multiplayer SDKs, fairness verifiers, and Bit.dev components.',
+  },
 };
