@@ -5,11 +5,13 @@ section: packages
 order: 3
 ---
 
-The **Multyverz Creator Multiplayer Platform (`MVZ-CREATOR-MP-v1`)** lets any parcel creator ship an authoritative multiplayer game without deploying servers, managing WebSockets, or trusting client browsers with hidden game state.
+The **Multyverz Creator Multiplayer Platform (`MVZ-CREATOR-MP-v1`)** ([`github.com/multyverz/packages`](https://github.com/multyverz/packages)) lets any parcel creator ship an authoritative multiplayer game without deploying servers, managing WebSockets, or trusting client browsers with hidden game state.
+
+* **Registry status:** `multyverz.multiplayer/{multiplayer-protocol,multiplayer-rules-sdk,multiplayer-plugin-adapter}` are currently live on Bit Cloud at `1.0.1` and staged at **`1.0.2`** for synchronized npm and Bit Cloud publication.
 
 Every creator multiplayer release compiles into **two content-addressed artifacts** attested together by Forge Gauntlet (`G-MP-01` through `G-MP-06`):
-1. **`dist/rules.bundle.mjs`** (`<= 512 KiB`): Pure synchronous deterministic game rules executed inside an isolated **QuickJS-WASM** VM on the Multyverz Colyseus `CreatorMatchRoom` cluster (`16 MiB` heap cap, `2 ms` CPU cap per call).
-2. **`dist/index.html`** (`<= 32 KiB` inline Studio profile): Sandboxed browser UI (`sandbox="allow-scripts"`, `default-src 'none'` CSP) with zero direct network access, communicating strictly through `MultiplayerHostBridge` via `_multyverz` `postMessage`.
+1. **`dist/rules.bundle.mjs`** (`<= 512 KiB`): Pure synchronous deterministic game rules executed inside an isolated **QuickJS-WASM** VM on the Multyverz authoritative `CreatorMatchRoom` cluster (`16 MiB` heap cap, `2 ms` CPU cap per call).
+2. **`dist/index.html`** (`<= 32 KiB` inline Studio profile, enforced by `plugin-cli build`): Sandboxed browser UI (`sandbox="allow-scripts"`, locked inline `default-src 'none'` CSP, zero network globals) communicating strictly through `MultiplayerHostBridge` via `_multyverz` `postMessage`.
 
 ## 1. Multiplayer profiles & hard limits (`@multyverz/multiplayer-protocol`)
 
@@ -21,7 +23,7 @@ Every creator multiplayer release compiles into **two content-addressed artifact
 
 ### Enforced safety invariants
 * **Non-wagering free-play boundary:** Creator rules have zero access to `VLT`, `UPX`, or wallet balances.
-* **Token-only player intents (`SAFE_INTENT_TOKEN_RE`):** Every object key and string value inside `TIntent` must match `/^[A-Za-z0-9_.:-]{1,48}$/`. Unmoderated freeform text chat is blocked at ingress (`'freeform_chat_string_forbidden'`); voice chat runs over Sentinel-governed LiveKit proximity rooms.
+* **Token-only player intents (`SAFE_INTENT_TOKEN_RE`):** Every object key and string value inside `TIntent` must match `/^[A-Za-z0-9_.:-]{1,48}$/`. Unmoderated freeform text chat is blocked at ingress (`'freeform_chat_string_forbidden'`); spatial voice chat runs over Sentinel-governed host audio channels outside plugin code.
 * **Payload caps:** `64 KiB` room state `TState`, `32 KiB` viewer projection `TPlayerView`, `4 KiB` intent JSON (`<= 8` depth, `<= 128` array items, `<= 32` keys per object).
 
 ---
@@ -30,15 +32,15 @@ Every creator multiplayer release compiles into **two content-addressed artifact
 
 Use `defineMultiplayerRules<TState, TIntent, TPlayerView>()` to define synchronous transitions:
 
-* `initRoom(ctx)`: Initialize state using `ctx.rng` (`nextInt(maxExclusive)`, `nextUint32()`, `nextFloat01()`, `shuffle(items)`).
+* `initRoom(ctx)`: Initialize state using `ctx.rng` (`nextInt(maxExclusive)`, `nextUint32()`, `nextFloat01()`, `shuffle(items)`). Note `nextInt(1)` returns `0` without consuming a draw.
 * `onPlayerJoin(state, player, ctx)` and `onPlayerLeave(state, playerId, ctx)`: Manage seat roster.
 * `onPlayerIntent(state, playerId, intent, ctx)`: Validate and apply a player action.
 * `onTick?(state, dtMs, ctx)`: Advance fixed-rate simulation when `tickHz > 0`.
-* `projectForViewer?(state, viewerPlayerId)`: Redact opponent hands, hidden answers, undealt decks, or opponent combat input queues (`viewerPlayerId === null` represents a spectator).
+* `projectForViewer?(state, viewerPlayerId)`: Redact opponent hands, hidden answers, undealt decks, or opponent combat input queues (`viewerPlayerId === null` represents a spectator). **Important:** If `projectForViewer` is omitted, the full `TState` snapshot is sent to every connected viewer, so any game with private state MUST implement `projectForViewer`.
 
 ### Pre-flight verification with `simulateMultiplayerMatch`
 
-Before submitting to Forge Creator Studio, run `simulateMultiplayerMatch` in Vitest to fuzz your rules with adversarial intents (`__proto__`, `NaN`, `Infinity`, prose strings), prove zero secret leakage across all seats and spectators, and verify 100% deterministic `replayMatch` equivalence:
+`LocalMatchEngine` wraps `initRoom`, reducers, and `projectForViewer` inside `withSandboxGlobals` (`33` hidden ambient globals + poisoned `Math.random`, functioning as a local determinism harness) and enforces a `1,000 ms` fixed-window per-player intent budget. `simulateMultiplayerMatch` fuzzes your rules with `16` hostile payloads (injected probabilistically on `1` in `12` bot turns when `hostileIntents` is enabled), checks caller-declared `secretsFor(state, viewerId)` strings across every seat and spectator view, and verifies deterministic `replayMatch` equivalence (`cyrb53` state/message digests). Note that `engine.getLog()` and `SimulationResult` include `serverSeedHex` for local audit/replay and must never be exposed during a live match:
 
 ```ts
 import { simulateMultiplayerMatch } from '@multyverz/multiplayer-rules-sdk'
@@ -58,7 +60,7 @@ const report = simulateMultiplayerMatch({
 
 ## 3. Sandboxed browser client (`@multyverz/multiplayer-plugin-adapter`)
 
-Inside your `index.html` client bundle, `createMultiplayerPluginClient<TView, TIntent>()` handles the `PLUGIN_READY` / `PLUGIN_INIT` handshake, room join, client-side intent validation and rate-limiting, monotonic `seq` / `ackSeq` tracking, and post-match `MVZ-PFG-v1` server-seed commitment verification:
+Inside your `index.html` client bundle, `createMultiplayerPluginClient<TView, TIntent>()` handles `PLUGIN_READY` retries (stopping cleanly on `PLUGIN_INIT` or room close), runtime validation of host envelopes, room join/rejoin (`'superseded'` safe transition), client-side intent validation and rate-limiting, monotonic `seq` / `ackSeq` tracking, shallow-frozen `getState()` snapshots, and post-match `MVZ-PFG-v1` server-seed commitment verification (populated whenever both `fairnessCommitmentHex` and `fairnessReveal` are present):
 
 ```ts
 import { createMultiplayerPluginClient } from '@multyverz/multiplayer-plugin-adapter'
