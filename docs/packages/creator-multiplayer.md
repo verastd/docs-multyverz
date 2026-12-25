@@ -9,9 +9,10 @@ The **Multyverz Creator Multiplayer Platform (`MVZ-CREATOR-MP-v1`)** ([`github.c
 
 * **Registry status:** `multyverz.multiplayer/{multiplayer-protocol,multiplayer-rules-sdk,multiplayer-plugin-adapter}` are currently live on Bit Cloud at `1.0.1` and staged at **`1.0.2`** for synchronized npm and Bit Cloud publication.
 
-Every creator multiplayer release compiles into **two content-addressed artifacts** attested together by Forge Gauntlet (`G-MP-01` through `G-MP-06`):
-1. **`dist/rules.bundle.mjs`** (`<= 512 KiB`): Pure synchronous deterministic game rules executed inside an isolated **QuickJS-WASM** VM on the Multyverz authoritative `CreatorMatchRoom` cluster (`16 MiB` heap cap, `2 ms` CPU cap per call).
+Every creator multiplayer release builds (`plugin-cli build`) **three verified files** in `dist/`, with the two runtime artifacts attested together by `dist/multiplayer.manifest.json` and Forge Gauntlet (`G-MP-01` through `G-MP-06`):
+1. **`dist/rules.bundle.mjs`** (`<= 512 KiB`, `<= 128 KiB` gzipped): Pure synchronous deterministic game rules executed inside an isolated **QuickJS-WASM** VM on the Multyverz authoritative `CreatorMatchRoom` cluster (`16 MiB` heap cap, `2 ms` CPU cap per call).
 2. **`dist/index.html`** (`<= 32 KiB` inline Studio profile, enforced by `plugin-cli build`): Sandboxed browser UI (`sandbox="allow-scripts"`, locked inline `default-src 'none'` CSP, zero network globals) communicating strictly through `MultiplayerHostBridge` via `_multyverz` `postMessage`.
+3. **`dist/multiplayer.manifest.json`**: Records `pluginId`, `version`, `profile`, `clientSha256`, `rulesSha256`, rules metadata (`minPlayers`, `maxPlayers`, `tickHz`), and declared capabilities (`["multiplayer.room.match"]`).
 
 ## 1. Multiplayer profiles & hard limits (`@multyverz/multiplayer-protocol`)
 

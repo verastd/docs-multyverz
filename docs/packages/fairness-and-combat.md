@@ -17,7 +17,7 @@ Implements the **Multyverz Provably Fair & Anti-Cheat Gaming Standard (`MVZ-PFG-
 
 * **Canonical JSON & Domain-Separated Ed25519 Preimages:** `canonicalizeJson` (deterministic RFC 8785 / JCS subset sorting keys in UTF-16 code-unit order and normalizing `-0` to `'0'`) and `formatFairnessSigningPayload` returning the UTF-8 string `MVZ-FAIRNESS-SIG-v1|${domain}|${canonicalJson}` across `FairnessSignatureDomain` (`'commitment' | 'accepted-action' | 'settlement-receipt' | 'audit-checkpoint'`).
 * **Counter-Mode `HMAC-SHA256` Stream (`createFairByteStream`):** Formats `baseMessage = "${gameId}|${venueId}|${installationId}|r:${roundNumber}|${combinedClientSeed}|${beaconTag}"`, derives 32-byte counter blocks via `HMAC-SHA256(key = utf8(serverSeed), message = utf8("${baseMessage}|ctr:${counter}"))`, maps uniform integer draws via strict 32-bit rejection sampling (`nextUniformInt(maxExclusive, tag?)`, `shuffleInPlace(items)`), and provides a deterministic 4-sample Irwin-Hall normal approximation (`nextGaussianApprox()` computing `(u0 + u1 + u2 + u3 - 2.0) * sqrt(3)`).
-* **Independent `BLS12-381` League of Entropy `drand` Quicknet Verification:** `selectFutureDrandQuicknetRound`, `drandQuicknetRoundUnixMs`, and `verifyQuicknetPulse` pinned to quicknet chain `52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971`.
+* **Independent `BLS12-381` League of Entropy `drand` Quicknet Verification:** `selectFutureDrandQuicknetRound(acceptCutoffMs, futureRoundOffsetPeriods = 1)` (selecting the `k`-th pulse strictly after `acceptCutoffMs`, with `(k - 1) * 3,000 ms < emissionMs - acceptCutoffMs <= k * 3,000 ms`), `drandQuicknetRoundUnixMs`, and `verifyQuicknetPulse` pinned to quicknet chain `52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971`.
 * **Zero-Trust Receipt & Audit Chain Verification:** `verifySettlementReceipt({ receipt, rulesArtifact, evaluator, verificationKeys })` and `verifyAuditChain(entries)` run identically in browsers and Node.js with zero private keys shipped anywhere in the package.
 
 ---
@@ -28,7 +28,7 @@ Implements the **Multyverz Provably Fair & Anti-Cheat Gaming Standard (`MVZ-PFG-
 * **Runtime Dependencies:** `0`
 * **License:** `Apache-2.0`
 
-Fixed-step `60 Hz` two-fighter simulation engine with integer-millimetre spacing, zero-allocation 5-point skeletal capsule/sphere collision sweeps, rollback history, and anti-cheat input-queue redaction:
+Fixed-step `60 Hz` two-fighter simulation engine with integer-millimetre spacing, 5-point skeletal capsule/sphere collision sweeps, rollback history, and anti-cheat input-queue redaction:
 
 ```ts
 import { cloneState, createCombat, createHistory, projectState, skeletalContact } from '@multyverz/combat'
@@ -42,6 +42,6 @@ const viewer0State = projectState(snapshotCopy, 0)
 ```
 
 ### Key features
-* **Zero Ambient Authority & Zero-Allocation Skeletal Sweep:** Uses zero wall clocks, zero `Math.random()`, zero `structuredClone` (`cloneState` uses explicit plain-object spreads), and zero temporary array allocations inside `skeletalContact` (pure scalar squared-distance IEEE-754 arithmetic). Includes a reproducible global-stripped benchmark harness (`npm run bench` / `examples/benchmark.mjs`).
-* **Upfront Skeletal Validation & Pose `0` Entry Sweep:** `skeletalContact(tracks, radii)` deep-freezes bone coordinates (`[leadFist, rearFist, head, chest, hips]`), sweeps Pose `0 -> 1` on fast `first: 1` strikes, and validates `guardFrames` and `move.duration` track lengths when `createCombat()` initializes.
+* **Zero Ambient Authority & Zero-Per-Tick-Allocation Skeletal Sweep:** Uses zero wall clocks, zero `Math.random()`, zero `structuredClone` (`cloneState` uses explicit plain-object spreads), and zero temporary array allocations during `skeletalContact` `detect()` sweeps (pure scalar squared-distance IEEE-754 arithmetic over pose tracks copied and frozen once at construction). Verified bit-identical between V8 and a `16 MiB` `QuickJS-WASM` isolate in `test/quickjs.test.mjs` (`npm test`) and timed in `examples/benchmark.mjs` (`npm run bench`).
+* **Upfront Skeletal Validation & Pose `0` Entry Sweep:** `skeletalContact(tracks, { headRadius?, bodyRadius? })` deep-copies and freezes bone coordinates (`[leadFist, rearFist, head, chest, hips]`), sweeps Pose `0 -> 1` on fast `first: 1` strikes, and validates `guardFrames` and `move.duration` track lengths when `createCombat()` initializes.
 * **Per-Viewer Queue Privacy (`projectState`):** `projectState(state, viewerSide)` scrubs `queue: ''` and `buffer: 0` from non-viewer actors (`0`, `1`, or `null` for spectators) so opponents cannot inspect buffered 11-tick reversals early.

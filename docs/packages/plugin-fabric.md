@@ -24,7 +24,7 @@ store.set('cursor', { x: 120, y: 80, by: self?.id })
 
 ### Core capabilities
 * **Lifecycle & metadata:** `MultyverzPlugin.init({ pluginId?, timeoutMs? })` (detects `pluginId`, `plugin_id`, or `id` query parameters before `window.name` and retries `PLUGIN_READY` every `250 ms` until `PLUGIN_INIT`), `plugin.id`, `plugin.meetingId`, `plugin.enabledBy`, `plugin.getPluginData()`.
-* **Room & presence (`plugin.room`):** `getID()`, `getName()`, `getPeers()`, `getPeer(id?)`, `sendChatMessage(msg)`, `emitEvent(name, data, peerIds?)`, and `on('peerJoined' | 'peerLeft' | 'newChatMessage', cb)`.
+* **Room & presence (`plugin.room`):** `getID()`, `getName()`, `getPeers()`, `getPeer(id?)`, `sendChatMessage(msg)`, `emitEvent(eventName, data?)` (host-bound room event; use `plugin.emit(eventName, data, targetPeerIds?)` for peer-targeted events), and `on('peerJoined' | 'peerLeft' | 'newChatMessage', cb)`.
 * **Reactive stores (`plugin.stores`):** `await plugin.stores.populate(name)` returns a `Store` supporting `get`, `set`, `getAll`, `delete`, `clear`, `subscribe(key, cb)`, and `subscribeAll(cb)` (true key removal on `delete`/`clear`).
 
 ---
@@ -59,9 +59,9 @@ await patchMeeting(meeting, {
 
 ## 3. `@multyverz/plugin-server` (Live npm `1.1.2`, Staged `1.1.3`)
 
-Self-hosted Express registry and asset server (`createApp()`) backed by Convex metadata functions (`convex/`) and `LocalStorageAdapter` or `S3StorageAdapter`.
+Self-hosted Express registry and asset server (`createApp()`) backed by Convex metadata functions (`convex/`) and `LocalStorageAdapter` (`STORAGE_ADAPTER=local`) or `S3StorageAdapter` (`STORAGE_ADAPTER=s3` or `r2`).
 
-* **Required environment variables:** `CONVEX_URL` and `CONVEX_SERVER_SECRET` (authenticates every Express-to-Convex database call so Convex functions cannot be invoked unauthenticated), plus optional `API_KEY_SECRET` (admin/dev auth), `STORAGE_ADAPTER` (`local` | `s3`), and S3 bucket credentials.
+* **Required & storage environment variables:** `CONVEX_URL` and `CONVEX_SERVER_SECRET` are required in all environments (authenticating every Express-to-Convex call so Convex functions fail closed against direct unauthenticated calls). `STORAGE_ADAPTER` selects `"local"`, `"s3"`, or `"r2"`, with `STORAGE_PUBLIC_URL` defaulting to `http://localhost:${PORT}` for `"local"` and required when `STORAGE_ADAPTER` is `"s3"` or `"r2"`. In `NODE_ENV=development` only, optional `API_KEY_SECRET` enables static Bearer token dev auth (`DEFAULT_ORG_ID`, preserving ownership checks), and `SKIP_AUTH=true` bypasses auth on isolated local servers.
 * **Tenant isolation & path safety:** Hashes `Authorization: Bearer <key>` with `SHA-256` against `api_keys` and enforces object-level `plugin.org_id === req.orgId` authorization across every `/v2/plugins/:id*` route (`GET`, `PUT`, `DELETE`, `publish`, `presets`, `dev`). `GET /v2/plugins/user` returns all owned plugins (published and drafts, with optional `?published=true|false` filter). Storage adapters enforce strict path-traversal containment.
 
 ---
@@ -74,11 +74,11 @@ Unified developer CLI (`plugin-cli` and `multyverz-plugin` binaries):
 # Scaffold an authoritative multiplayer project or standard stage plugin
 npx @multyverz/plugin-cli create arena-duel --template mp-realtime-arena-v1
 
-# Launch 4-seat 20 Hz QuickJS split preview with deterministic replay inspector
+# Launch 4-seat QuickJS split preview (stepping at the rules bundle's declared tickHz) with replay inspector
 npx @multyverz/plugin-cli dev --seats 4 --port 5173
 
-# Compile and enforce <= 32 KiB inline CSP client HTML, QuickJS rules AST checks, and manifest hashes
+# Compile and enforce <= 32 KiB inline CSP client HTML, QuickJS rules AST checks, and multiplayer.manifest.json
 npx @multyverz/plugin-cli build
 ```
 
-* **Credential security:** `plugin-cli config set api-key <key>` masks secret output and writes local config JSON with `0700` directory / `0600` file permissions. In CI environments, pass credentials via environment flags rather than persisting local config files.
+* **Credential security:** `plugin-cli config set api-key <key>` masks secret output and writes `~/.multyverz/plugin-cli.json` with `0700` directory / `0600` file permissions on POSIX systems. In stateless CI pipelines, set `PLUGIN_CLI_SERVER_URL` and `PLUGIN_CLI_API_KEY` in the environment to override local config without writing credentials to disk.
