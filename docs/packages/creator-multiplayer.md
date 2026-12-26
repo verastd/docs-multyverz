@@ -12,7 +12,7 @@ The **Multyverz Creator Multiplayer Platform (`MVZ-CREATOR-MP-v1`)** ([`github.c
 Every creator multiplayer release builds (`plugin-cli build`) **three verified files** in `dist/`, with the two runtime artifacts attested together by `dist/multiplayer.manifest.json` and Forge Gauntlet (`G-MP-01` through `G-MP-06`):
 1. **`dist/rules.bundle.mjs`** (`<= 512 KiB`, `<= 128 KiB` gzipped): Pure synchronous deterministic game rules executed inside an isolated **QuickJS-WASM** VM on the Multyverz authoritative `CreatorMatchRoom` cluster (`16 MiB` heap cap, `2 ms` CPU cap per call).
 2. **`dist/index.html`** (`<= 32 KiB` inline Studio profile, enforced by `plugin-cli build`): Sandboxed browser UI (`sandbox="allow-scripts"`, locked inline `default-src 'none'` CSP, zero network globals) communicating strictly through `MultiplayerHostBridge` via `_multyverz` `postMessage`.
-3. **`dist/multiplayer.manifest.json`**: Records `pluginId`, `version`, `profile`, `clientSha256`, `rulesSha256`, rules metadata (`minPlayers`, `maxPlayers`, `tickHz`), and declared capabilities (`["multiplayer.room.match"]`).
+3. **`dist/multiplayer.manifest.json`**: Records `schemaVersion` (`1`), `pluginId`, `name`, `version`, `profile`, project-declared `capabilities` (including `"multiplayer.room.match"`, plus optional `"multiplayer.persistence.scores"`), `clientSha256` (SHA-256 of `dist/index.html`), and `rulesSha256` (SHA-256 of `dist/rules.bundle.mjs`).
 
 ## 1. Multiplayer profiles & hard limits (`@multyverz/multiplayer-protocol`)
 
